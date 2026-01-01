@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Messagerie Interne - Site Test P4-C1</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+        
+        .content {
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+        
+        .form-section {
+            display: none;
+        }
+        
+        .form-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4f46e5;
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.2);
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+        }
+        
+        .btn-danger {
+            background: #ef4444;
+        }
+        
+        .message-box {
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 4px solid #4f46e5;
+        }
+        
+        .logs {
+            background: #1f2937;
+            color: #d1d5db;
+            padding: 15px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        
+        .log-entry {
+            margin: 5px 0;
+            padding: 5px;
+            border-bottom: 1px solid #374151;
+        }
+        
+        .log-entry.success {
+            color: #34d399;
+        }
+        
+        .log-entry.error {
+            color: #f87171;
+        }
+        
+        .log-entry.info {
+            color: #60a5fa;
+        }
+        
+        .user-info {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: #4f46e5;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .message-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        
+        .message {
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+        
+        .message .time {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: none;
+        }
+        
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border-left: 4px solid #10b981;
+        }
+        
+        .alert.error {
+            background: #fee2e2;
+            color: #7f1d1d;
+            border-left: 4px solid #ef4444;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📧 Messagerie Interne</h1>
+            <p>Site de test pour le projet P4-C1 - Ghost in the Browser</p>
+        </div>
+        
+        <div class="content">
+            <!-- Écran de login -->
+            <div id="loginSection" class="form-section active">
+                <h2>Connexion à la plateforme</h2>
+                <p style="color: #6b7280; margin-bottom: 20px;">
+                    Veuillez vous connecter pour accéder à la messagerie interne.
+                </p>
+                
+                <div class="form-group">
+                    <label for="username">Nom d'utilisateur</label>
+                    <input type="text" id="username" placeholder="Entrez votre nom d'utilisateur" value="etudiant_essths">
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Mot de passe</label>
+                    <input type="password" id="password" placeholder="Entrez votre mot de passe" value="Securite123!">
+                </div>
+                
+                <div class="alert error" id="loginError">
+                    Identifiants incorrects. Veuillez réessayer.
+                </div>
+                
+                <button class="btn" onclick="login()">
+                    <span>🔐 Se connecter</span>
+                </button>
+                
+                <div style="margin-top: 20px; font-size: 12px; color: #6b7280; text-align: center;">
+                    <p>Identifiants de test : etudiant_essths / Securite123!</p>
+                </div>
+            </div>
+            
+            <!-- Dashboard après connexion -->
+            <div id="dashboardSection" class="form-section">
+                <div class="user-info">
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        <div class="user-avatar">E</div>
+                        <div>
+                            <h3 style="color: #111827;" id="welcomeMessage">Bonjour, Étudiant !</h3>
+                            <p style="color: #6b7280; font-size: 14px;">Session active</p>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary" onclick="logout()">
+                        <span>🚪 Déconnexion</span>
+                    </button>
+                </div>
+                
+                <div class="message-box">
+                    <h3>✉️ Envoyer un message</h3>
+                    <p style="color: #6b7280; margin-bottom: 15px;">
+                        Cette fonctionnalité n'est accessible qu'après authentification.
+                    </p>
+                    
+                    <div class="form-group">
+                        <label for="recipient">Destinataire</label>
+                        <select id="recipient">
+                            <option value="admin">Administrateur</option>
+                            <option value="prof1">Professeur Kharrat</option>
+                            <option value="prof2">Professeur Informatique</option>
+                            <option value="etudiant1">Étudiant 1</option>
+                            <option value="etudiant2">Étudiant 2</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="message">Message</label>
+                        <textarea id="message" rows="4" placeholder="Rédigez votre message ici..."></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>
+                            <input type="checkbox" id="urgent">
+                            <span style="margin-left: 8px;">Marquer comme urgent</span>
+                        </label>
+                    </div>
+                    
+                    <button class="btn" onclick="sendMessage()">
+                        <span>📤 Envoyer le message</span>
+                    </button>
+                    
+                    <div class="alert success" id="messageSuccess">
+                        ✅ Message envoyé avec succès !
+                    </div>
+                    
+                    <div class="alert error" id="messageError">
+                        ❌ Erreur lors de l'envoi du message.
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>📨 Messages récents</h3>
+                    <div class="message-list" id="messageList">
+                        <!-- Messages apparaîtront ici -->
+                    </div>
+                </div>
+                
+                <div>
+                    <h3>📊 Journal d'activités</h3>
+                    <div class="logs" id="activityLog">
+                        <div class="log-entry info">[Système] Session initialisée</div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 20px; padding: 15px; background: #f0f9ff; border-radius: 10px;">
+                    <h4>⚠️ Information de sécurité</h4>
+                    <p style="color: #075985; font-size: 14px;">
+                        Ce site est un simulateur pédagogique. Les actions automatisées démontrent le risque 
+                        "Ghost in the Browser" où un script peut agir à la place d'un utilisateur authentifié.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // État de l'application
+        let isLoggedIn = false;
+        let currentUser = '';
+        let messageCounter = 0;
+        
+        // Fonction de login
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            // Vérification des identifiants (simplifiée pour la démo)
+            if (username === 'etudiant_essths' && password === 'Securite123!') {
+                // Connexion réussie
+                isLoggedIn = true;
+                currentUser = username;
+                
+                // Basculer vers le dashboard
+                document.getElementById('loginSection').classList.remove('active');
+                document.getElementById('dashboardSection').classList.add('active');
+                
+                // Mettre à jour le message de bienvenue
+                document.getElementById('welcomeMessage').textContent = `Bonjour, ${username.split('_')[0]} !`;
+                
+                // Ajouter au journal
+                addLog(`Utilisateur "${username}" connecté`, 'success');
+                addLog(`Session démarrée à ${new Date().toLocaleTimeString()}`, 'info');
+                
+                // Générer quelques messages de démo
+                generateDemoMessages();
+                
+            } else {
+                // Afficher l'erreur
+                document.getElementById('loginError').style.display = 'block';
+                addLog('Tentative de connexion échouée', 'error');
+            }
+        }
+        
+        // Fonction de logout
+        function logout() {
+            isLoggedIn = false;
+            addLog(`Utilisateur "${currentUser}" déconnecté`, 'info');
+            currentUser = '';
+            
+            // Réinitialiser le formulaire
+            document.getElementById('username').value = 'etudiant_essths';
+            document.getElementById('password').value = 'Securite123!';
+            
+            // Basculer vers l'écran de login
+            document.getElementById('dashboardSection').classList.remove('active');
+            document.getElementById('loginSection').classList.add('active');
+            
+            // Cacher les messages d'erreur/succès
+            document.getElementById('loginError').style.display = 'none';
+        }
+        
+        // Fonction d'envoi de message
+        function sendMessage() {
+            if (!isLoggedIn) {
+                alert('Veuillez vous connecter d\'abord !');
+                return;
+            }
+            
+            const recipient = document.getElementById('recipient').value;
+            const message = document.getElementById('message').value;
+            const urgent = document.getElementById('urgent').checked;
+            
+            if (!message.trim()) {
+                document.getElementById('messageError').textContent = '❌ Le message ne peut pas être vide.';
+                document.getElementById('messageError').style.display = 'block';
+                document.getElementById('messageSuccess').style.display = 'none';
+                return;
+            }
+            
+            // Simuler l'envoi
+            messageCounter++;
+            
+            // Ajouter le message à la liste
+            addMessageToList(currentUser, recipient, message, urgent);
+            
+            // Afficher le succès
+            document.getElementById('messageSuccess').style.display = 'block';
+            document.getElementById('messageError').style.display = 'none';
+            
+            // Ajouter au journal
+            addLog(`Message #${messageCounter} envoyé à ${getRecipientName(recipient)}`, 'success');
+            if (urgent) {
+                addLog('Message marqué comme URGENT', 'info');
+            }
+            
+            // Réinitialiser le formulaire
+            document.getElementById('message').value = '';
+            document.getElementById('urgent').checked = false;
+            
+            // Cacher le message de succès après 3 secondes
+            setTimeout(() => {
+                document.getElementById('messageSuccess').style.display = 'none';
+            }, 3000);
+        }
+        
+        // Fonction pour ajouter un message à la liste
+        function addMessageToList(sender, recipient, content, urgent) {
+            const messageList = document.getElementById('messageList');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = 'message';
+            
+            if (urgent) {
+                messageDiv.style.borderLeftColor = '#ef4444';
+            }
+            
+            const recipientName = getRecipientName(recipient);
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+            
+            messageDiv.innerHTML = `
+                <strong>${sender.split('_')[0]} → ${recipientName}</strong>
+                ${urgent ? '<span style="color: #ef4444; margin-left: 10px;">🚨 URGENT</span>' : ''}
+                <p style="margin: 10px 0;">${content}</p>
+                <div class="time">${time} • Message #${messageCounter}</div>
+            `;
+            
+            messageList.insertBefore(messageDiv, messageList.firstChild);
+            
+            // Limiter à 5 messages affichés
+            if (messageList.children.length > 5) {
+                messageList.removeChild(messageList.lastChild);
+            }
+        }
+        
+        // Fonction pour obtenir le nom du destinataire
+        function getRecipientName(value) {
+            const names = {
+                'admin': 'Administrateur',
+                'prof1': 'Professeur Kharrat',
+                'prof2': 'Professeur Informatique',
+                'etudiant1': 'Étudiant 1',
+                'etudiant2': 'Étudiant 2'
+            };
+            return names[value] || value;
+        }
+        
+        // Fonction pour ajouter une entrée au journal
+        function addLog(text, type = 'info') {
+            const logContainer = document.getElementById('activityLog');
+            const logEntry = document.createElement('div');
+            logEntry.className = `log-entry ${type}`;
+            
+            const time = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', second:'2-digit'});
+            logEntry.textContent = `[${time}] ${text}`;
+            
+            logContainer.appendChild(logEntry);
+            
+            // Scroll automatique vers le bas
+            logContainer.scrollTop = logContainer.scrollHeight;
+            
+            // Limiter à 20 entrées
+            if (logContainer.children.length > 20) {
+                logContainer.removeChild(logContainer.firstChild);
+            }
+        }
+        
+        // Générer des messages de démo
+        function generateDemoMessages() {
+            const demoMessages = [
+                {sender: 'admin', recipient: 'etudiant_essths', content: 'Bienvenue sur la plateforme !', urgent: false},
+                {sender: 'prof1', recipient: 'etudiant_essths', content: 'Projet P4-C1 : Date de rendu le 03/01/2026', urgent: true},
+                {sender: 'etudiant1', recipient: 'etudiant_essths', content: 'Tu as fait le projet Ghost in the Browser ?', urgent: false}
+            ];
+            
+            // Ajouter avec un délai pour simulation
+            demoMessages.forEach((msg, index) => {
+                setTimeout(() => {
+                    if (isLoggedIn) {
+                        addMessageToList(msg.sender, msg.recipient, msg.content, msg.urgent);
+                        messageCounter++;
+                    }
+                }, 1000 * (index + 1));
+            });
+        }
+        
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', function() {
+            addLog('Site de test P4-C1 chargé', 'info');
+            addLog('En attente de connexion...', 'info');
+        });
+    </script>
+</body>
+</html>
